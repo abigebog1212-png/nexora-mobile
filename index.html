@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA MOBILE — Database Smartphone</title>
+<style>
+:root{--navy:#101b32;--blue:#1677e8;--sky:#eaf3ff;--ink:#17243b;--muted:#718096;--line:#e7edf5;--bg:#f5f7fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:17px max(5%,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:900;letter-spacing:1px;color:#65b8ff}.logo span{color:white}
+nav{display:flex;gap:20px;flex-wrap:wrap}nav a{color:#e8f2ff;text-decoration:none;font-size:14px}
+nav a:hover{color:#65b8ff}
+.hero{background:linear-gradient(120deg,#101b32,#155ca8);color:white;padding:54px max(5%,calc((100% - 1200px)/2)) 48px}
+.hero small{color:#9ed2ff;font-weight:700;letter-spacing:2px}.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0}.word-reveal{display:inline-block;will-change:transform,opacity}.hero p{color:#d5e5fa;max-width:650px;line-height:1.7}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px;max-width:850px}
+input,select{padding:13px 14px;border:1px solid #dce4ef;border-radius:9px;background:white;color:var(--ink);font-size:14px}
+#search{flex:1;min-width:210px}
+button{border:0;border-radius:8px;padding:12px 16px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(.94)}
+main{max-width:1200px;margin:auto;padding:34px 22px 55px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:18px}
+.stat strong{display:block;color:var(--blue);font-size:25px}.stat span{font-size:13px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:24px 0 18px}
+.section-head h2{font-size:23px}.section-head p{color:var(--muted);font-size:13px;margin-top:5px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+.filters select{min-width:145px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;transform-origin:center;will-change:transform,opacity}
+.device-art{height:155px;background:linear-gradient(135deg,#edf4ff,#dceaff);display:grid;place-items:center}
+.phone{width:67px;height:125px;border:4px solid #243550;border-radius:15px;background:linear-gradient(145deg,#6da7ed,#183f79);position:relative;box-shadow:7px 8px 14px #17243b25}
+.phone:before{content:"";position:absolute;top:5px;left:7px;width:13px;height:13px;border-radius:50%;background:#18243a;box-shadow:18px 0 #18243a,0 18px #18243a}
+.phone:after{content:"";position:absolute;top:5px;left:31px;width:7px;height:7px;border-radius:50%;background:#18243a}
+.card:nth-child(3n) .phone{background:linear-gradient(145deg,#efc49b,#9e5a36)}
+.card:nth-child(3n + 1) .phone{background:linear-gradient(145deg,#b8d9ee,#536b9e)}
+.card-body{padding:15px}
+.brand{font-size:11px;letter-spacing:1px;color:var(--blue);font-weight:800;text-transform:uppercase}
+.card h3{font-size:17px;margin:7px 0 9px}
+.price{font-size:17px;font-weight:800;margin:10px 0;color:#15233b}
+.mini-spec{font-size:12px;color:var(--muted);line-height:1.8}
+.card-actions{display:flex;gap:8px;margin-top:13px}.card-actions button{flex:1;font-size:12px;padding:10px 7px}
+.secondary{background:#eaf2ff;color:#1765bd}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+.empty{grid-column:1/-1;background:white;padding:35px;text-align:center;border-radius:12px;color:var(--muted)}
+.compare{margin-top:42px;background:white;border:1px solid var(--line);border-radius:13px;padding:22px}
+.compare-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.compare-controls select{flex:1;min-width:180px}
+#compareResult{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:450px}td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{background:#f2f6fc}
+.about{margin-top:35px;background:#eaf3ff;padding:25px;border-radius:13px;line-height:1.7}
+footer{background:var(--navy);color:#b9c8dc;text-align:center;padding:25px;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#071326c9;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;width:min(100%,520px);max-height:88vh;overflow:auto;border-radius:15px;padding:22px}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.close{background:#edf3fb;color:#243550}
+.spec-row{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.spec-row span:first-child{color:var(--muted)}
+@media(max-width:600px){header{justify-content:center}nav{justify-content:center;gap:13px}.hero{padding-top:38px}.stats{grid-template-columns:1fr}.section-head h2{font-size:20px}main{padding-left:15px;padding-right:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">NEXORA<span> MOBILE</span></div>
+ <nav><a href="#home">Beranda</a><a href="#catalog">Katalog HP</a><a href="#compare">Bandingkan</a><a href="#about">Tentang</a></nav>
+</header>
+<section class="hero" id="home">
+ <small>SMARTPHONE DATABASE</small>
+ <h1>Kenali HP sebelum<br>memilih perangkat.</h1>
+ <p>Jelajahi spesifikasi, kisaran harga, dan informasi smartphone dari berbagai merek dalam satu katalog.</p>
+ <div class="searchbar">
+  <input id="search" placeholder="Cari nama HP atau chipset..." oninput="render()">
+  <select id="brand" onchange="render()"><option value="">Semua merek</option></select>
+  <select id="sort" onchange="render()"><option value="name">Nama A–Z</option><option value="low">Harga termurah</option><option value="high">Harga tertinggi</option></select>
+ </div>
+</section>
+<main>
+ <div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>Model dalam katalog</span></div>
+  <div class="stat"><strong id="brands">0</strong><span>Merek terdaftar</span></div>
+  <div class="stat"><strong>Indonesia</strong><span>Pasar referensi</span></div>
+ </div>
+ <section id="catalog">
+  <div class="section-head"><div><h2>Katalog smartphone</h2><p>Pilih perangkat untuk melihat spesifikasi ringkas dan kisaran harga.</p></div></div>
+  <div class="filters">
+   <select id="budget" onchange="render()"><option value="">Semua rentang harga</option><option value="0-2000000">Di bawah Rp2 juta</option><option value="2000000-4000000">Rp2–4 juta</option><option value="4000000-7000000">Rp4–7 juta</option><option value="7000000-15000000">Rp7–15 juta</option><option value="15000000-100000000">Di atas Rp15 juta</option></select>
+  </div>
+  <div class="grid" id="list"></div>
+  <p class="note">Harga merupakan perkiraan/rujukan pasar Indonesia dan dapat berubah menurut toko, varian RAM/penyimpanan, promo, serta kondisi barang. Sebagian harga adalah harga rilis atau harga acuan, bukan penawaran langsung.</p>
+ </section>
+ <section class="compare" id="compare">
+  <h2>Bandingkan dua smartphone</h2>
+  <p class="note">Pilih dua model untuk membandingkan spesifikasi yang tersedia di katalog.</p>
+  <div class="compare-controls"><select id="one"></select><select id="two"></select><button onclick="comparePhones()">Bandingkan</button></div>
+  <div id="compareResult"></div>
+ </section>
+ <section class="about" id="about">
+  <h2>Tentang NEXORA MOBILE</h2>
+  <p>NEXORA MOBILE adalah proyek katalog smartphone untuk pembelajaran pengembangan web. Informasi harga dan spesifikasi disediakan sebagai referensi awal dan perlu diperiksa kembali sebelum digunakan untuk keputusan pembelian.</p>
+  <p><b>Dibuat oleh:</b> Nama Kamu</p>
+  <p class="note">Versi katalog: Desember 2026 • Data contoh yang dapat diperbarui melalui bagian database pada kode.</p>
+ </section>
+</main>
+<footer>© 2026 NEXORA MOBILE — Explore devices with better information.</footer>
+<div class="modal" id="modal" onclick="if(event.target.id==='modal')closeDetail()">
+ <div class="modal-box"><div class="modal-top"><h2 id="modalTitle">Detail HP</h2><button class="close" onclick="closeDetail()">Tutup</button></div><div id="modalBody"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+// DATABASE: tambahkan model baru dengan format objek seperti contoh di bawah.
+const phones = [
+{name:"Galaxy A07",brand:"Samsung",price:1399000,ram:"4 GB",storage:"64 GB",chip:"Helio G99",screen:"6,7 inci LCD",camera:"50 MP",battery:"5.000 mAh",network:"4G"},
+{name:"Galaxy A17",brand:"Samsung",price:2999000,ram:"4 GB",storage:"128 GB",chip:"Exynos 1330",screen:"6,7 inci Super AMOLED",camera:"50 MP OIS",battery:"5.000 mAh",network:"5G"},
+{name:"Galaxy S24",brand:"Samsung",price:8999000,ram:"8 GB",storage:"256 GB",chip:"Exynos 2400",screen:"6,2 inci Dynamic AMOLED 2X",camera:"50 + 10 + 12 MP",battery:"4.000 mAh",network:"5G"},
+{name:"Galaxy A56 5G",brand:"Samsung",price:6999000,ram:"8 GB",storage:"256 GB",chip:"Exynos 1580",screen:"6,7 inci Super AMOLED",camera:"50 MP OIS",battery:"5.000 mAh",network:"5G"},
+{name:"iPhone 14",brand:"Apple",price:8749000,ram:"6 GB",storage:"128 GB",chip:"Apple A15 Bionic",screen:"6,1 inci OLED",camera:"12 + 12 MP",battery:"3.279 mAh",network:"5G"},
+{name:"iPhone 15",brand:"Apple",price:14999000,ram:"6 GB",storage:"128 GB",chip:"Apple A16 Bionic",screen:"6,1 inci OLED",camera:"48 + 12 MP",battery:"3.349 mAh",network:"5G"},
+{name:"iPhone 17",brand:"Apple",price:19999000,ram:"8 GB",storage:"256 GB",chip:"Apple A19",screen:"6,3 inci OLED",camera:"48 MP",battery:"—",network:"5G"},
+{name:"Redmi Note 14 5G",brand:"Xiaomi",price:3199000,ram:"8 GB",storage:"256 GB",chip:"Dimensity 7025-Ultra",screen:"6,67 inci AMOLED",camera:"108 MP OIS",battery:"5.110 mAh",network:"5G"},
+{name:"Redmi Note 15",brand:"Xiaomi",price:2899000,ram:"8 GB",storage:"256 GB",chip:"Snapdragon (varian berbeda)",screen:"AMOLED",camera:"108 MP (varian)",battery:"5.500 mAh (varian)",network:"4G/5G tergantung varian"},
+{name:"Xiaomi 15T",brand:"Xiaomi",price:7499000,ram:"12 GB",storage:"256 GB",chip:"Dimensity 8400-Ultra",screen:"AMOLED",camera:"Leica camera system",battery:"5.500 mAh",network:"5G"},
+{name:"POCO X7 Pro",brand:"POCO",price:5199000,ram:"12 GB",storage:"512 GB",chip:"Dimensity 8400-Ultra",screen:"6,67 inci AMOLED",camera:"50 MP OIS",battery:"6.000 mAh",network:"5G"},
+{name:"POCO F6",brand:"POCO",price:4599000,ram:"8 GB",storage:"256 GB",chip:"Snapdragon 8s Gen 3",screen:"6,67 inci AMOLED",camera:"50 MP OIS",battery:"5.000 mAh",network:"5G"},
+{name:"OPPO A6 Pro 5G",brand:"OPPO",price:5299000,ram:"8 GB",storage:"256 GB",chip:"MediaTek Dimensity",screen:"AMOLED (cek varian)",camera:"50 MP (cek varian)",battery:"6.500 mAh (cek varian)",network:"5G"},
+{name:"OPPO Reno14 F 5G",brand:"OPPO",price:4999000,ram:"8 GB",storage:"128 GB",chip:"Snapdragon 6 Gen 1",screen:"AMOLED",camera:"50 MP",battery:"6.000 mAh",network:"5G"},
+{name:"vivo V60",brand:"vivo",price:7499000,ram:"8 GB",storage:"128 GB",chip:"Snapdragon 7 Gen 4",screen:"AMOLED",camera:"ZEISS camera system",battery:"6.500 mAh",network:"5G"},
+{name:"vivo X300 Pro",brand:"vivo",price:23999000,ram:"16 GB",storage:"512 GB",chip:"Dimensity 9500",screen:"AMOLED",camera:"ZEISS camera system",battery:"6.510 mAh",network:"5G"},
+{name:"Infinix HOT 60 Pro",brand:"Infinix",price:2199000,ram:"8 GB",storage:"128 GB",chip:"Helio G200",screen:"AMOLED 144 Hz",camera:"50 MP",battery:"5.160 mAh",network:"4G"},
+{name:"TECNO Spark 40",brand:"TECNO",price:1799000,ram:"4 GB",storage:"128 GB",chip:"Helio G81",screen:"LCD 120 Hz",camera:"50 MP",battery:"5.200 mAh",network:"4G"},
+{name:"realme 14 5G",brand:"realme",price:3999000,ram:"8 GB",storage:"256 GB",chip:"Snapdragon 6 Gen 4",screen:"AMOLED",camera:"50 MP OIS",battery:"6.000 mAh",network:"5G"},
+{name:"Motorola Moto G",brand:"Motorola",price:2999000,ram:"8 GB",storage:"128 GB",chip:"Snapdragon (tergantung model)",screen:"LCD/AMOLED (tergantung model)",camera:"50 MP (tergantung model)",battery:"5.000 mAh (tergantung model)",network:"4G/5G tergantung model"},
+{name:"HONOR X9c",brand:"HONOR",price:3999000,ram:"8 GB",storage:"256 GB",chip:"Snapdragon 6 Gen 1",screen:"AMOLED",camera:"108 MP OIS",battery:"6.600 mAh",network:"5G"}
+];
+
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+function setup(){
+ const brands=[...new Set(phones.map(p=>p.brand))].sort();
+ document.getElementById('brand').innerHTML='<option value="">Semua merek</option>'+brands.map(b=>`<option>${b}</option>`).join('');
+ const opts=phones.map((p,i)=>`<option value="${i}">${p.brand} ${p.name}</option>`).join('');
+ document.getElementById('one').innerHTML=opts;
+ document.getElementById('two').innerHTML=opts;
+ document.getElementById('two').value='1';
+ document.getElementById('brands').textContent=brands.length;
+}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const b=document.getElementById('brand').value;
+ const budget=document.getElementById('budget').value;
+ const sort=document.getElementById('sort').value;
+ let data=phones.filter(p=>(p.name+' '+p.brand+' '+p.chip).toLowerCase().includes(q)&&(!b||p.brand===b));
+ if(budget){const [min,max]=budget.split('-').map(Number);data=data.filter(p=>p.price>=min&&p.price<max)}
+ if(sort==='low')data.sort((a,b)=>a.price-b.price);
+ else if(sort==='high')data.sort((a,b)=>b.price-a.price);
+ else data.sort((a,b)=>a.name.localeCompare(b.name));
+ document.getElementById('total').textContent=data.length;
+ document.getElementById('list').innerHTML=data.length?data.map(p=>{
+  const i=phones.indexOf(p);
+  return `<article class="card"><div class="device-art"><div class="phone"></div></div><div class="card-body"><div class="brand">${p.brand}</div><h3>${p.name}</h3><div class="mini-spec">${p.screen}<br>${p.ram} RAM • ${p.storage}<br>${p.chip}</div><div class="price">${rupiah(p.price)}</div><div class="card-actions"><button onclick="detail(${i})">Spesifikasi</button><button class="secondary" onclick="quickCompare(${i})">Bandingkan</button></div></div></article>`;
+ }).join(''):'<div class="empty">Tidak ada smartphone yang cocok dengan pencarian.</div>';
+ if (window.initCardMotion) window.initCardMotion();
+}
+function detail(i){
+ const p=phones[i];
+ document.getElementById('modalTitle').textContent=p.brand+' '+p.name;
+ const rows=[['Harga referensi',rupiah(p.price)],['RAM',p.ram],['Penyimpanan',p.storage],['Chipset',p.chip],['Layar',p.screen],['Kamera belakang',p.camera],['Baterai',p.battery],['Jaringan',p.network]];
+ document.getElementById('modalBody').innerHTML=rows.map(r=>`<div class="spec-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'<p class="note">Spesifikasi dapat berbeda menurut varian dan wilayah. Periksa situs resmi merek untuk konfirmasi.</p>';
+ document.getElementById('modal').style.display='flex';
+}
+function closeDetail(){document.getElementById('modal').style.display='none'}
+function quickCompare(i){document.getElementById('one').value=i;document.getElementById('compare').scrollIntoView({behavior:'smooth'})}
+function comparePhones(){
+ const a=phones[+document.getElementById('one').value],b=phones[+document.getElementById('two').value];
+ const fields=[['Harga',rupiah(a.price),rupiah(b.price)],['RAM',a.ram,b.ram],['Penyimpanan',a.storage,b.storage],['Chipset',a.chip,b.chip],['Layar',a.screen,b.screen],['Kamera',a.camera,b.camera],['Baterai',a.battery,b.battery],['Jaringan',a.network,b.network]];
+ document.getElementById('compareResult').innerHTML=`<table><tr><th>Spesifikasi</th><th>${a.name}</th><th>${b.name}</th></tr>${fields.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
+}
+setup();render();comparePhones();
+
+// GSAP + ScrollTrigger: judul muncul satu per satu per kata saat masuk viewport.
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  function splitIntoWords(element) {
+    const parts = element.innerHTML.trim().split(/(<br\s*\/?\s*>)/i);
+    element.innerHTML = parts.map(part => {
+      if (/^<br/i.test(part)) return part;
+      return part.replace(/\S+/g, word => `<span class="word-reveal">${word}</span>`);
+    }).join(' ');
+  }
+
+  const titles = document.querySelectorAll('.hero h1, .section-head h2, .compare h2, .about h2');
+  titles.forEach(title => {
+    splitIntoWords(title);
+    const words = title.querySelectorAll('.word-reveal');
+    gsap.fromTo(words,
+      { y: 32, opacity: 0, filter: 'blur(5px)' },
+      {
+        y: 0, opacity: 1, filter: 'blur(0px)',
+        duration: 0.65, stagger: 0.09, ease: 'power3.out',
+        scrollTrigger: {
+          trigger: title,
+          start: 'top 86%',
+          once: true
+        }
+      }
+    );
+  });
+}
+</script>
+
+<!-- Motion: animasi masuk dan hover untuk kartu smartphone -->
+<script type="module">
+  import { animate, hover } from "https://cdn.jsdelivr.net/npm/motion@12.23.12/+esm";
+
+  window.initCardMotion = () => {
+    const cards = document.querySelectorAll("#list .card");
+    cards.forEach((card, index) => {
+      // Animasi masuk dengan jeda bertahap.
+      animate(
+        card,
+        { opacity: [0, 1], y: [24, 0], scale: [0.96, 1] },
+        { duration: 0.5, delay: index * 0.055, easing: [0.22, 1, 0.36, 1] }
+      );
+
+      // Efek hover halus saat pointer berada di atas kartu.
+      hover(card, () => {
+        animate(
+          card,
+          { y: -7, scale: 1.025, boxShadow: "0 14px 32px rgba(23, 36, 59, 0.14)" },
+          { duration: 0.2, easing: "ease-out" }
+        );
+        return () => {
+          animate(
+            card,
+            { y: 0, scale: 1, boxShadow: "0 0 0 rgba(23, 36, 59, 0)" },
+            { duration: 0.2, easing: "ease-out" }
+          );
+        };
+      });
+    });
+  };
+
+  // Aktifkan juga untuk kartu yang tampil saat halaman pertama dibuka.
+  window.initCardMotion();
+</script>
+</body>
+</html>
